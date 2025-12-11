@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>映画レコメンデーションシステム</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>お好きな映画を3つ選択してください</h1>
+        
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="映画を検索...">
+        </div>
+        
+        <div class="selected-movies">
+            <h3>選択中の映画: <span id="selectedCount">0</span>件</h3>
+            <div id="selectedList"></div>
+        </div>
+        
+        <div class="movies-grid" id="moviesGrid">
+            <!-- JavaScriptで映画一覧を動的に表示 -->
+        </div>
+        
+        <div class="button-container">
+            <button id="recommendBtn" class="recommend-btn">オススメ映画を表示</button>
+        </div>
+    </div>
+
+    <script>
+        let allMovies = [];
+        let selectedMovies = [];
+
+        // ページ読み込み時に映画一覧を取得
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const response = await fetch('/api/movies');
+                allMovies = await response.json();
+                displayMovies(allMovies);
+            } catch (error) {
+                console.error('映画データの取得に失敗しました:', error);
+                alert('映画データの取得に失敗しました。');
+            }
+        });
+
+        // 映画一覧を表示
+        function displayMovies(movies) {
+            const grid = document.getElementById('moviesGrid');
+            grid.innerHTML = '';
+            
+            movies.forEach(movie => {
+                const movieCard = document.createElement('div');
+                movieCard.className = 'movie-card';
+                movieCard.dataset.movieId = movie.movieId;
+                
+                movieCard.innerHTML = `
+                    <div class="movie-title">${movie.title}</div>
+                    <div class="movie-genres">${movie.genres}</div>
+                    <div class="movie-id">ID: ${movie.movieId}</div>
+                `;
+                
+                // クリックイベント
+                movieCard.addEventListener('click', () => toggleMovie(movie, movieCard));
+                
+                // 既に選択されている場合
+                if (selectedMovies.find(m => m.movieId === movie.movieId)) {
+                    movieCard.classList.add('selected');
+                }
+                
+                grid.appendChild(movieCard);
+            });
+        }
+
+        // 映画の選択/解除
+        function toggleMovie(movie, card) {
+            const index = selectedMovies.findIndex(m => m.movieId === movie.movieId);
+            
+            if (index > -1) {
+                // 選択解除
+                selectedMovies.splice(index, 1);
+                card.classList.remove('selected');
+            } else {
+                // 選択
+                selectedMovies.push(movie);
+                card.classList.add('selected');
+            }
+            
+            updateSelectedList();
+        }
+
+        // 選択中の映画リストを更新
+        function updateSelectedList() {
+            const count = document.getElementById('selectedCount');
+            const list = document.getElementById('selectedList');
+            
+            count.textContent = selectedMovies.length;
+            
+            if (selectedMovies.length === 0) {
+                list.innerHTML = '<p class="no-selection">映画が選択されていません</p>';
+            } else {
+                list.innerHTML = selectedMovies.map(movie => `
+                    <div class="selected-item">
+                        <span>${movie.title}</span>
+                        <button onclick="removeMovie(${movie.movieId})" class="remove-btn">×</button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // 選択済み映画を削除
+        function removeMovie(movieId) {
+            const index = selectedMovies.findIndex(m => m.movieId === movieId);
+            if (index > -1) {
+                selectedMovies.splice(index, 1);
+                updateSelectedList();
+                
+                // グリッドのカードも更新
+                const card = document.querySelector(`[data-movie-id="${movieId}"]`);
+                if (card) {
+                    card.classList.remove('selected');
+                }
+            }
+        }
+
+        // 検索機能
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            
+            if (searchTerm === '') {
+                displayMovies(allMovies);
+            } else {
+                const filtered = allMovies.filter(movie => 
+                    movie.title.toLowerCase().includes(searchTerm) ||
+                    movie.genres.toLowerCase().includes(searchTerm)
+                );
+                displayMovies(filtered);
+            }
+        });
+
+        // レコメンデーション実行
+        document.getElementById('recommendBtn').addEventListener('click', async () => {
+            try {
+                const selectedIds = selectedMovies.map(m => m.movieId);
+                
+                const response = await fetch('/api/recommend', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        selected_movies: selectedIds
+                    })
+                });
+                
+                const result = await response.json();
+                
+                // 結果をセッションストレージに保存
+                sessionStorage.setItem('recommendResult', JSON.stringify(result));
+                sessionStorage.setItem('selectedMovies', JSON.stringify(selectedMovies));
+                
+                // 結果画面に遷移
+                window.location.href = '/recommend';
+                
+            } catch (error) {
+                console.error('レコメンデーションに失敗しました:', error);
+                alert('レコメンデーションに失敗しました。');
+            }
+        });
+
+        // 初期表示
+        updateSelectedList();
+    </script>
+</body>
+</html>

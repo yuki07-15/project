@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>オススメ映画 - 映画レコメンデーションシステム</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>オススメ映画トップ5</h1>
+        
+        <div class="algorithm-info">
+            <p>使用アルゴリズム: <strong id="algorithmName">-</strong></p>
+        </div>
+        
+        <div class="selected-info" id="selectedInfo">
+            <!-- 選択された映画情報を表示 -->
+        </div>
+        
+        <div class="recommendations" id="recommendations">
+            <!-- レコメンデーション結果を表示 -->
+        </div>
+        
+        <div class="button-container">
+            <button onclick="location.href='/'" class="back-btn">戻る</button>
+        </div>
+    </div>
+
+    <script>
+        // セッションストレージから結果を取得
+        const resultData = JSON.parse(sessionStorage.getItem('recommendResult'));
+        const selectedMovies = JSON.parse(sessionStorage.getItem('selectedMovies'));
+        
+        if (!resultData) {
+            alert('データが見つかりません。最初の画面に戻ります。');
+            window.location.href = '/';
+        } else {
+            displayResults(resultData, selectedMovies);
+        }
+
+        function displayResults(data, selected) {
+            // アルゴリズム名を表示
+            document.getElementById('algorithmName').textContent = data.algorithm;
+            
+            // 選択された映画を表示
+            const selectedInfo = document.getElementById('selectedInfo');
+            if (selected && selected.length > 0) {
+                selectedInfo.innerHTML = `
+                    <h3>あなたが選択した映画</h3>
+                    <div class="selected-movies-list">
+                        ${selected.map((movie, index) => `
+                            <div class="selected-movie-item">
+                                <span class="movie-number">${index + 1}.</span>
+                                <div class="movie-details">
+                                    <div class="movie-title">${movie.title}</div>
+                                    <div class="movie-genres">${movie.genres}</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else {
+                selectedInfo.innerHTML = `
+                    <div class="no-selection-info">
+                        <p>映画が選択されていなかったため、総合的に評価が高い映画をおすすめします。</p>
+                    </div>
+                `;
+            }
+            
+            // レコメンデーション結果を表示
+            const recommendations = document.getElementById('recommendations');
+            recommendations.innerHTML = `
+                <h2>あなたへのおすすめ</h2>
+                <div class="recommendations-list">
+                    ${data.recommendations.map((movie, index) => `
+                        <div class="recommendation-card">
+                            <div class="rank-badge">${index + 1}</div>
+                            <div class="recommendation-content">
+                                <h3 class="recommendation-title">${movie.title}</h3>
+                                <p class="recommendation-genres">${movie.genres}</p>
+                                ${movie.avg_rating ? `
+                                    <div class="movie-stats">
+                                        <span class="rating">⭐ ${movie.avg_rating.toFixed(2)}</span>
+                                        <span class="rating-count">(${movie.rating_count}件の評価)</span>
+                                    </div>
+                                ` : ''}
+                                ${movie.similarity_score ? `
+                                    <div class="similarity">
+                                        類似度スコア: ${movie.similarity_score.toFixed(3)}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

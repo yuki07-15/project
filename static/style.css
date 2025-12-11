@@ -1,0 +1,355 @@
+/* 全体のスタイル */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    color: #333;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    background: white;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+h1 {
+    color: #1e3c72;
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 2em;
+}
+
+/* 検索ボックス */
+.search-box {
+    margin-bottom: 30px;
+}
+
+#searchInput {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: border-color 0.3s;
+}
+
+#searchInput:focus {
+    outline: none;
+    border-color: #2a5298;
+}
+
+/* 選択中の映画 */
+.selected-movies {
+    margin-bottom: 30px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.selected-movies h3 {
+    color: #1e3c72;
+    margin-bottom: 15px;
+}
+
+#selectedCount {
+    color: #2a5298;
+    font-weight: bold;
+}
+
+.no-selection {
+    color: #999;
+    font-style: italic;
+}
+
+.selected-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background: white;
+    margin-bottom: 8px;
+    border-radius: 5px;
+    border-left: 4px solid #2a5298;
+}
+
+.remove-btn {
+    background: #e74c3c;
+    color: white;
+    border: none;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s;
+}
+
+.remove-btn:hover {
+    background: #c0392b;
+}
+
+/* 映画グリッド */
+.movies-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+    max-height: 600px;
+    overflow-y: auto;
+    padding: 10px;
+}
+
+.movie-card {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: 2px solid transparent;
+}
+
+.movie-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    border-color: #2a5298;
+}
+
+.movie-card.selected {
+    background: #2a5298;
+    color: white;
+    border-color: #1e3c72;
+}
+
+.movie-title {
+    font-weight: bold;
+    margin-bottom: 10px;
+    font-size: 16px;
+}
+
+.movie-genres {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 8px;
+}
+
+.movie-card.selected .movie-genres,
+.movie-card.selected .movie-id {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.movie-id {
+    font-size: 12px;
+    color: #999;
+}
+
+/* ボタン */
+.button-container {
+    text-align: center;
+    margin-top: 30px;
+}
+
+.recommend-btn,
+.back-btn {
+    background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+    color: white;
+    border: none;
+    padding: 15px 40px;
+    font-size: 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(42, 82, 152, 0.3);
+}
+
+.recommend-btn:hover,
+.back-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(42, 82, 152, 0.4);
+}
+
+.recommend-btn:active,
+.back-btn:active {
+    transform: translateY(0);
+}
+
+/* レコメンデーション結果画面 */
+.algorithm-info {
+    background: #e8f4f8;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.algorithm-info strong {
+    color: #2a5298;
+    font-size: 1.2em;
+}
+
+.selected-info {
+    margin-bottom: 40px;
+}
+
+.selected-info h3 {
+    color: #1e3c72;
+    margin-bottom: 20px;
+    font-size: 1.5em;
+}
+
+.selected-movies-list {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.selected-movie-item {
+    display: flex;
+    align-items: flex-start;
+    padding: 15px;
+    background: white;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    border-left: 4px solid #2a5298;
+}
+
+.movie-number {
+    font-weight: bold;
+    color: #2a5298;
+    margin-right: 15px;
+    font-size: 1.2em;
+}
+
+.movie-details {
+    flex: 1;
+}
+
+.no-selection-info {
+    background: #fff3cd;
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 4px solid #ffc107;
+}
+
+.no-selection-info p {
+    color: #856404;
+    margin: 0;
+}
+
+/* レコメンデーションリスト */
+.recommendations h2 {
+    color: #1e3c72;
+    margin-bottom: 25px;
+    font-size: 1.8em;
+    text-align: center;
+}
+
+.recommendations-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.recommendation-card {
+    display: flex;
+    align-items: center;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s;
+}
+
+.recommendation-card:hover {
+    transform: translateX(10px);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+}
+
+.rank-badge {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: bold;
+    border-radius: 50%;
+    margin-right: 25px;
+    flex-shrink: 0;
+}
+
+.recommendation-content {
+    flex: 1;
+}
+
+.recommendation-title {
+    color: #1e3c72;
+    font-size: 1.4em;
+    margin-bottom: 10px;
+}
+
+.recommendation-genres {
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.movie-stats {
+    margin-top: 10px;
+}
+
+.rating {
+    color: #f39c12;
+    font-weight: bold;
+    margin-right: 10px;
+}
+
+.rating-count {
+    color: #999;
+    font-size: 0.9em;
+}
+
+.similarity {
+    color: #27ae60;
+    font-size: 0.9em;
+    margin-top: 5px;
+}
+
+/* レスポンシブ対応 */
+@media (max-width: 768px) {
+    .container {
+        padding: 20px;
+    }
+    
+    h1 {
+        font-size: 1.5em;
+    }
+    
+    .movies-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 15px;
+    }
+    
+    .recommendation-card {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .rank-badge {
+        margin-right: 0;
+        margin-bottom: 15px;
+    }
+}
